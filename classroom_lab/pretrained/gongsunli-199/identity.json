@@ -1,0 +1,48 @@
+{
+  "source_sha256": {
+    "src/classroom/capabilities.py": "d8c54065024932ab2f0f8eab9bb227e59fe2170bcff7cd334945aa53124d92a9",
+    "src/classroom/environment.py": "af5e72469de659f8fe228160941a9403d73400febb720dd2de44ffecb0e7005b",
+    "src/classroom/experiment.py": "5a52869b438194b52f1fe74070049e0f5eedf3bce4ed107a6e98a3d255b356d0",
+    "src/classroom/final_policy.py": "0b33cf1a4a5289026c7129d8071227aa9f284e98d82e4c6ecb82aa895bbac12b",
+    "src/classroom/gongsunli.py": "a6c4d0ba1d9a1cad75564155996fd4cd4413916fcb3e53aeb4d431d78236992a",
+    "src/classroom/paths.py": "eeb3009dd261929089dfa7740a4f2b88e6feaa5f656698fb0347aa34183218f1",
+    "src/classroom/policy.py": "3b124c877a645e679d9048fc2f11a63e9a2e0908553a6a473eca6b1864660608",
+    "src/classroom/ppo.py": "b151a1b71f6cfb7f464eb3a5695f8ae0d6f55d5b34a73155cd1ffa616d5643b1",
+    "src/classroom/provenance.py": "42a45d2d09d6648370bb486c9747b798cabd09b53b9d028750347c79fae1dc7a",
+    "src/classroom/rules.py": "c3f9f520121422522c614bd48b9d077edff548da275f5569a35f7869f9dfd44f",
+    "src/classroom/semantic_runtime.py": "5883e233e640ce9de59a721a6be9133217dd9fd2df69c5c6cfcc1af75822d1f0",
+    "src/classroom/tactics.py": "2d1053aefe38a81a4a08445cd00193046da473bbc930f945acfd74eda5c0f31a",
+    "src/classroom/training_state.py": "008452834b59f4f772476d0e1ef5aedb8ab639de7f2be06dd8667cee7f197e52",
+    "src/classroom/value_warmup.py": "acb935a9b63497b45647e8d3016b95ce840895050cc674e85905b6c9e4036841",
+    "src/classroom/__init__.py": "e0bdd04ca84e8328c358addc6e75c5ec28c39800f8a76c6058d13a650f34fbd1",
+    "scripts/ppo_final.py": "05a6043659abaa5ba0f6617fa28d5392877f2e757a65e14cafef660a6afac77b"
+  },
+  "config_sha256": "ae902bddc20c86b70d7269e4bff0f40b36591f2e4ed4be3570d0616c716aad04",
+  "initial_sha256": "dbd9cc8a416f525d6800efc362270d1868db52e8c13825db2c9ea0804bc9d5fb",
+  "teacher_sources": [
+    {
+      "path": "/mnt/e/Project/hok_env/classroom_lab/experiments/v4-smoke-02/t00a0/teacher.npz",
+      "sha256": "db23e7f996dc6b7b25a762da3ec5cbc333354f6656527354b32b16966199a2b9",
+      "held_out_episodes": [
+        3
+      ],
+      "samples": 6130
+    },
+    {
+      "path": "/mnt/e/Project/hok_env/classroom_lab/experiments/v4-smoke-02/d100a0/teacher.npz",
+      "sha256": "f75e851d4fcc60898267e0c746c2952a937c5ed1f46061d65abe8b1c61ecc5e1",
+      "held_out_episodes": [
+        3
+      ],
+      "samples": 5120
+    },
+    {
+      "path": "/mnt/e/Project/hok_env/classroom_lab/experiments/v4-smoke-02/d200a0/teacher.npz",
+      "sha256": "5306641b162c0277c5d5466a92e8cea0c0f8406b96b28a49926767be000b075d",
+      "held_out_episodes": [
+        3
+      ],
+      "samples": 7672
+    }
+  ]
+}

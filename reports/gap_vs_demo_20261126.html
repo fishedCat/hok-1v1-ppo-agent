@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<title>当前实现 vs HoK-AI-demo 差距分析 · 2026-11-26</title>
+<style>
+  body{margin:0;padding:32px 16px 64px;background:#f9fafb;color:#111827;line-height:1.65;
+       font-family:"Segoe UI","Microsoft YaHei","PingFang SC",Arial,sans-serif}
+  .wrap{max-width:1060px;margin:0 auto}
+  h1{font-size:25px;margin:0 0 6px}
+  h2{font-size:19px;margin:32px 0 12px;padding-left:10px;border-left:4px solid #2563eb}
+  h3{font-size:15px;margin:18px 0 8px}
+  .sub{color:#6b7280;font-size:13px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px 18px;margin:12px 0}
+  .verdict{border-left:5px solid #dc2626;background:#fef2f2}
+  .ok{border-left:5px solid #16a34a;background:#f0fdf4}
+  table{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #e5e7eb;vertical-align:top}
+  th{background:#f3f4f6;font-weight:600;color:#374151}
+  .num{font-variant-numeric:tabular-nums;font-weight:600}
+  .bad{color:#dc2626}.good{color:#16a34a}.warn{color:#b45309}
+  code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:12px}
+  ul.tight li{margin:4px 0}
+  .tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;background:#eef2ff;color:#3730a3}
+  .tag.p0{background:#fef2f2;color:#991b1b}.tag.p1{background:#fffbeb;color:#92400e}
+  .note{font-size:12px;color:#6b7280}
+</style>
+</head>
+<body><div class="wrap">
+<h1>当前实现 vs HoK-AI-demo：差距分析</h1>
+<div class="sub">2026-11-26 · 对照 HoK-AI-demo 的 ALGORITHMS / RESULTS / final-training-plan / 源码，以及我们 11/25 的 637 局训练日志</div>
+
+<div class="card verdict">
+  <b>一句话结论：</b>差距不在“PPO 训练时长”，而在<b>观测表示</b>和<b>模仿阶段</b>。
+  demo 的 PPO 前就已经 5/5 胜（BC 阶段），我们用同等量级的 PPO 样本从零学，评估只有 1/59。
+  继续加 PPO 步数/actor 不会补上这两个缺口；先把“语义观测 + 全量教师标注的 BC/DAgger”补上，RL 才有意义。
+</div>
+
+<h2>一、实测结果对比</h2>
+<div class="card">
+<table>
+  <tr><th>指标</th><th>HoK-AI-demo</th><th>我们（11/25 4h 版）</th><th>差距</th></tr>
+  <tr><td>最终评估</td><td class="good">10/10（argmax）、10/10（采样）</td><td class="bad">1/59（1.7%），最近 10 局 10%</td><td>差一个量级以上</td></tr>
+  <tr><td>PPO 之前的模型</td><td class="good">BC 后已 5/5</td><td>无独立 BC 阶段</td><td><b>缺整段</b></td></tr>
+  <tr><td>训练局</td><td>471 局 / 470 胜</td><td>637 局 / 20 胜（13.2%）</td><td>局数相当，质量差</td></tr>
+  <tr><td>金币/帧</td><td>经济领先约 1,700</td><td>0.31（赢局 0.93）</td><td>发育差 3 倍</td></tr>
+  <tr><td>对英雄伤害/帧</td><td>K/D 1.9/0.4</td><td>3.8（赢局 20.3），K/D 0.20/3.42</td><td>输出差 5 倍</td></tr>
+  <tr><td>BC 质量</td><td>加权 joint NLL 0.66</td><td>bc_cost（6 head 求和）9.1，1520 步基本走平</td><td>远未收敛</td></tr>
+  <tr><td>价值拟合</td><td>校准后 half-MSE 5.84</td><td>value_cost 4~8，无校准</td><td>噪声大</td></tr>
+</table>
+<p class="note">demo 的数字来自固定英雄（公孙离 199）、固定内置 AI、单侧阵营的小样本评测；不能当成通用强度，但流程差异是可复用的。</p>
+</div>
+
+<h2>二、逐层差距</h2>
+<div class="card">
+<table>
+  <tr><th style="width:92px">环节</th><th>demo</th><th>我们</th><th>量化差距 / 影响</th></tr>
+  <tr>
+    <td><b>观测</b></td>
+    <td>自建 <b>235 维具名语义特征</b>：补刀候选（射程内 hp&lt;2×物攻的小兵）、普攻/技能 CD 与可用性、金钱/等级差、目标保持槽位、意图 one-hot、goal dx/dz、塔下危险……</td>
+    <td>原始 725 维 + 16 维 goal（近期在其中塞了 <b>11 维</b>语义：engage/兵线/补刀/经济/血量）</td>
+    <td>缺约 <b>220 维</b>手工语义；网络要自己从原始观测里重新学“何时补刀/何时打”，样本效率差一个档</td>
+  </tr>
+  <tr>
+    <td><b>模型</b></td>
+    <td>2×256 Tanh MLP，148k 参数，<b>无 LSTM</b></td>
+    <td>逐实体 MLP + <b>LSTM 512</b>，参数量大数倍</td>
+    <td>不是“谁更强”，而是同样样本量下小 MLP 更容易拟合；LSTM 需要更稳的时序切分</td>
+  </tr>
+  <tr>
+    <td><b>BC（模仿）</b></td>
+    <td><b>独立阶段</b>：24 局教师 → 100 epochs；DAgger 后 60/50 epochs；按整局分验证集；按钮类别加权、状态加权（recover 2×/duel 1.5×）；127,871 条标签</td>
+    <td>PPO 里的一个辅助项：只对“教师实际执行”的帧算 CE（约 30% 帧），权重 1.0，每帧只过 1 遍，无验证集</td>
+    <td>有效模仿更新量差 <b>5~10 倍</b>，且没有“先学会再优化”的课程</td>
+  </tr>
+  <tr>
+    <td><b>DAgger</b></td>
+    <td>学生执行、教师在<b>每一帧</b>标注；2 轮 ×16 局，再聚合重训</td>
+    <td>按概率教师接管（~30%），只有接管帧有标签；未接管帧无教师标签</td>
+    <td>状态覆盖只有 demo 的 <b>约 30%</b>，且没有“纠错回合”</td>
+  </tr>
+  <tr>
+    <td><b>Critic</b></td>
+    <td>PPO 前冻结 actor/共享层，只训价值头 20 epochs（half-MSE 32.3→5.84）</td>
+    <td>无校准；value 系数从 1.0 降到 0.1，但没有单独拟合</td>
+    <td>advantage 噪声大，策略更新方向不稳</td>
+  </tr>
+  <tr>
+    <td><b>PPO</b></td>
+    <td>1,048,576 样本 / 211 次更新；4096 样本一个 cohort，cohort 内策略冻结；4 epochs；KL&lt;0.01</td>
+    <td>4h 版约 1520 步 × 128 块（2048 帧）≈ 3.1M 帧样本，1 epoch；每局热加载新模型</td>
+    <td><b>样本量其实不输</b>；差在 batch 结构（cohort 冻结）和 KL 监控</td>
+  </tr>
+  <tr>
+    <td><b>奖励</b></td>
+    <td>SDK 原始奖励 + <b>单一项</b>有界势差（当前意图的目标距离，终局 φ=0）</td>
+    <td>约 10 项手工 shaping + 终局 ±5</td>
+    <td>项多、尺度大、易刷分（输局站桩 30%、泉水等待 180 步）</td>
+  </tr>
+  <tr>
+    <td><b>教师</b></td>
+    <td>8/8 胜内置 AI；清线→推塔；目标保持 30 帧；用真实 atk_range；技能 CD/普攻节奏；塔下无掩护立即撤</td>
+    <td>约 67%；每步重选目标；无技能 CD；粗粒度交战距离；push 目标占比 0.1~0.8%</td>
+    <td>示范上限低一档，BC 的天花板就低</td>
+  </tr>
+</table>
+</div>
+
+<h2>三、结论：差距集中在两处</h2>
+<div class="card">
+<ol>
+  <li><b>表示层</b>：demo 把“能不能补刀、能不能打、塔下安不安全”直接算成 235 维输入；我们在 725 维原始观测里让网络自己学。以我们单 actor/小时的样本量，这是不划算的。</li>
+  <li><b>模仿层</b>：demo 用 12.8 万条标签做 100+ epochs 的离线 BC，PPO 只是收尾；我们用 30% 帧、1 遍、权重 1.0 的在线辅助项，bc_cost 停在 9。策略从未“像过老师”。</li>
+</ol>
+<p class="note">PPO 样本量、gamma/lambda/clip/lr 这些我们已经和 demo 对齐；继续在这些上调节不会改变结论。</p>
+</div>
+
+<h2>四、追平路径（保持 RL 主线）</h2>
+<div class="card">
+<table>
+  <tr><th style="width:56px">优先级</th><th>动作</th><th>要点</th></tr>
+  <tr><td><span class="tag p0">P0</span></td>
+    <td><b>全量教师标注的 DAgger</b></td>
+    <td>每步都算教师动作，但<b>执行策略动作</b>；样本里把“教师标签”和“执行动作”分成两个字段（data_shapes 增加 5 项，格式版本 +1）。BC 数据从 30% 帧 → 100% 帧，状态分布仍是策略自己的。</td></tr>
+  <tr><td><span class="tag p0">P0</span></td>
+    <td><b>离线 BC 阶段</b></td>
+    <td>先用 20~30 局纯教师局（<code>EVAL_ASSIST_PROB=1</code>）收标签，存盘；对 BC 做多 epoch（50~100）拟合，按整局分验证集，按钮类别加权。目标：joint NLL &lt;1，再进 PPO。</td></tr>
+  <tr><td><span class="tag p0">P0</span></td>
+    <td><b>观测补语义</b></td>
+    <td>先把补齐成本最低的加进去：普攻/技能 CD 与可用性、敌方技能可用性、目标保持槽位、补刀候选（已有）、塔下危险（已有）。目标 60~100 维，不必一次做到 235。</td></tr>
+  <tr><td><span class="tag p1">P1</span></td>
+    <td><b>价值头校准</b></td>
+    <td>PPO 前冻结共享层与 actor，只训价值头若干 epoch（demo 把 half-MSE 从 32 降到 5.8），再做 PPO。</td></tr>
+  <tr><td><span class="tag p1">P1</span></td>
+    <td><b>奖励简化</b></td>
+    <td>收敛到“SDK 原始奖励 + 1 项目标距离势差（终局 0）”；把手工 shaping 降为诊断项，避免“站泉水不亏”的局部最优。</td></tr>
+  <tr><td><span class="tag p2">P2</span></td>
+    <td><b>PPO cohort</b></td>
+    <td>一个更新批至少 4096 样本（多局拼），批内冻结策略、记录 old logp、加 KL 监控（&lt;0.01）。</td></tr>
+  <tr><td><span class="tag p2">P2</span></td>
+    <td><b>教师升级</b></td>
+    <td>目标保持 30 帧、用真实 atk_range、普攻 CD 感知、有兵线时优先打塔、连续侧移替代“追/退”抖动。</td></tr>
+</table>
+</div>
+
+<h2>五、本次已做的备份</h2>
+<div class="card">
+<ul class="tight">
+  <li><code>e:\Project\hok_env_backup\20261125_4h\checkpoints\</code>：4 小时那轮权重（18:00 终版、17:57 best、ep150/200/250/300）。</li>
+  <li><code>e:\Project\hok_env_backup\20261125_4h\code_4h_reconstructed\</code>：按改动清单还原的 4 小时版代码（31 处替换断言通过、py_compile 通过、关键值已核对）。</li>
+  <li><code>e:\Project\hok_env_backup\20261125_4h\code_current_20261126\</code>：备份时刻的现有代码，原样快照。</li>
+  <li>恢复步骤与差异清单见 <code>e:\Project\hok_env_backup\20261125_4h\README.md</code>。</li>
+</ul>
+<p class="note">说明：改动一直未进 git，IDE 本地历史只有 11/24 22:10 与 11/25 12:22 的快照，所以 4h 代码是按清单逆向还原，不是逐字节快照；关键常量已逐项核对。</p>
+</div>
+
+<h2>六、数据来源</h2>
+<div class="card note">
+<ul class="tight">
+  <li>demo：<code>HoK-AI-demo/docs/ALGORITHMS.md</code>、<code>docs/RESULTS.md</code>、<code>configs/final-training-plan.json</code>、<code>src/hok_classroom/{final_policy,tactics,ppo}.py</code></li>
+  <li>我们：<code>hok_env/train_output/logs/{actor_0,actor_1,loss}.txt</code>（11/25 12:54–18:01，637 局）、<code>aiarena/1v1/**</code></li>
+</ul>
+</div>
+</div></body></html>

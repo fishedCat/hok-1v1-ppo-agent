@@ -1,0 +1,30 @@
+{
+  "architecture": "Rule-based persistent macro intentions as public-state/history input; neural micro actions; no teacher overrides",
+  "schema": "gongsunli-intent-assisted-v4",
+  "steps": 512,
+  "selection": "Last budget-completed checkpoint, not best/winning evaluation",
+  "external_dependencies": "Existing official CPU image, public SDK and licensed unmodified Gamecore",
+  "sha256": {
+    "config.json": "d5f91cd0e0c85ccfd53c22eeba1b5a516513e08342e1accd4d9ba90925e3f0b2",
+    "frozen_demo.py": "a3c6319fe9b4220126de27783ff6bf50e1ec16cc6a62934898bf22bbd6f575fc",
+    "identity.json": "cc456141f85e04b0430c86bfeb5e39d43a5748c879f386251dd3c57dc4bde9e4",
+    "metadata.json": "b835e1ed5b8c6378c306431825d804e24900613dc586bb416d66cb063247a256",
+    "model.pt": "f6f6d9e927add7fc73d507af1217c64cae529094c01abd966edb9969d7968ce7",
+    "summary.json": "765b552c6de8ea52132b81072d8b11b5848bbdbd7a1614c36d4dab698b7f659f",
+    "src/classroom/capabilities.py": "d8c54065024932ab2f0f8eab9bb227e59fe2170bcff7cd334945aa53124d92a9",
+    "src/classroom/environment.py": "af5e72469de659f8fe228160941a9403d73400febb720dd2de44ffecb0e7005b",
+    "src/classroom/experiment.py": "5a52869b438194b52f1fe74070049e0f5eedf3bce4ed107a6e98a3d255b356d0",
+    "src/classroom/final_policy.py": "0b33cf1a4a5289026c7129d8071227aa9f284e98d82e4c6ecb82aa895bbac12b",
+    "src/classroom/gongsunli.py": "a6c4d0ba1d9a1cad75564155996fd4cd4413916fcb3e53aeb4d431d78236992a",
+    "src/classroom/paths.py": "c08248ec4b697479a5d1f4d73857f6cbef6d6a468cadfe22423acdc4679b9b51",
+    "src/classroom/policy.py": "3b124c877a645e679d9048fc2f11a63e9a2e0908553a6a473eca6b1864660608",
+    "src/classroom/ppo.py": "b151a1b71f6cfb7f464eb3a5695f8ae0d6f55d5b34a73155cd1ffa616d5643b1",
+    "src/classroom/provenance.py": "42a45d2d09d6648370bb486c9747b798cabd09b53b9d028750347c79fae1dc7a",
+    "src/classroom/rules.py": "c3f9f520121422522c614bd48b9d077edff548da275f5569a35f7869f9dfd44f",
+    "src/classroom/semantic_runtime.py": "5883e233e640ce9de59a721a6be9133217dd9fd2df69c5c6cfcc1af75822d1f0",
+    "src/classroom/tactics.py": "2d1053aefe38a81a4a08445cd00193046da473bbc930f945acfd74eda5c0f31a",
+    "src/classroom/training_state.py": "008452834b59f4f772476d0e1ef5aedb8ab639de7f2be06dd8667cee7f197e52",
+    "src/classroom/value_warmup.py": "acb935a9b63497b45647e8d3016b95ce840895050cc674e85905b6c9e4036841",
+    "src/classroom/__init__.py": "e0bdd04ca84e8328c358addc6e75c5ec28c39800f8a76c6058d13a650f34fbd1"
+  }
+}

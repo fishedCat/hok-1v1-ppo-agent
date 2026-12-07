@@ -1,0 +1,11 @@
+{
+  "reward_money": "0.006",
+  "reward_exp": "0.006" ,
+  "reward_hp_point": "0.5",
+  "reward_ep_rate": "0.0",
+  "reward_kill": "0.0",
+  "reward_dead": "-1.5",
+  "reward_tower_hp_point": "8.0",
+  "reward_last_hit": "1.0",
+  "log_level": "8"
+}

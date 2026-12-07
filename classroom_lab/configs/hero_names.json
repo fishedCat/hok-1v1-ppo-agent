@@ -1,0 +1,10 @@
+{
+  "note": "本仓库没有官方名称表：SDK 的 hok_env/hok/hok1v1/default_hero_config.json 只有 hero_id / skill_id（召唤师技能）/ symbol，gamecore 的结果 JSON 里也只有 ConfigID。下面这张表只为阅读方便，训练/推理一律以 hero_id 为准；名称请以官方为准。",
+  "heroes": {
+    "110": "嬴政",
+    "111": "孙尚香",
+    "112": "鲁班七号",
+    "134": "后羿",
+    "199": "公孙离"
+  }
+}

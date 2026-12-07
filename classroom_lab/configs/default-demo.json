@@ -1,0 +1,6 @@
+{
+  "bundle": "pretrained/gongsunli-199",
+  "manifest_sha256": "9c6c1c8753b283fb62fe410302ac5c2f9a61c0eb179762f8d61519e9b1ccfe30",
+  "model_sha256": "f6f6d9e927add7fc73d507af1217c64cae529094c01abd966edb9969d7968ce7",
+  "schema": "gongsunli-intent-assisted-v4"
+}

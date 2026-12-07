@@ -1,0 +1,5 @@
+# Python 3.8（SDK 仅提供 cpython-38 的 .so，不能更换大版本）
+numpy==1.24.4
+torch>=2.0
+requests>=2.26
+loguru>=0.7

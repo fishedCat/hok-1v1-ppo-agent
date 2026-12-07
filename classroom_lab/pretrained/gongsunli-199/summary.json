@@ -1,0 +1,55 @@
+{
+  "completed": true,
+  "ppo_summary": {
+    "completed": true,
+    "ppo_steps": 512,
+    "updates": 1,
+    "certified_training_games": 1,
+    "unused_tail_steps": 2784,
+    "value_calibration": {
+      "samples": 2638,
+      "epochs": 3,
+      "mse_half_before": 14.710518836975098,
+      "mse_half_after": 6.970684051513672,
+      "policy_logits_max_change": 0.0
+    },
+    "initial_evaluation": {
+      "argmax": {
+        "games": 1,
+        "wins": 1,
+        "mean_return": 8.999076895415783,
+        "mean_steps": 2344.0
+      },
+      "sample": {
+        "games": 1,
+        "wins": 1,
+        "mean_return": 7.968499723821878,
+        "mean_steps": 2113.0
+      }
+    },
+    "final_evaluation": {
+      "argmax": {
+        "games": 1,
+        "wins": 1,
+        "mean_return": 9.113545216619968,
+        "mean_steps": 2271.0
+      },
+      "sample": {
+        "games": 1,
+        "wins": 1,
+        "mean_return": 39.685939718037844,
+        "mean_steps": 2401.0
+      }
+    },
+    "reload_check": {
+      "checkpoint_sha256": "f6f6d9e927add7fc73d507af1217c64cae529094c01abd966edb9969d7968ce7",
+      "reload_max_abs_error": 0.0
+    },
+    "all_parameter_deltas_positive": true,
+    "elapsed_training_seconds": 73.55159423999976,
+    "limits": "Unpaired small evaluations, simulator seeds uncontrolled; no guaranteed improvement."
+  },
+  "frozen_model_sha256": "f6f6d9e927add7fc73d507af1217c64cae529094c01abd966edb9969d7968ce7",
+  "proof": "/mnt/e/Project/hok_env/classroom_lab/experiments/v4-smoke-02/frozena0-proof",
+  "architecture": "Rule-based persistent macro intentions as public-state/history input; neural micro actions; no teacher overrides"
+}
