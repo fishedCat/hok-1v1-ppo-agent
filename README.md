@@ -16,7 +16,6 @@
 | 运行目录 | **必须在 `classroom_lab/` 目录下启动脚本**：SDK 会读取当前目录的 `config.json`，缺失会导致模拟器启动断言失败 |
 | 对手 | 所有训练/评测局中，对手都是 gamecore 内置 AI（`use_common_ai=[False, True]`） |
 | 阵营 | 己方固定 camp 0；`final-training-plan.json`中的`hero_id` 可配置 |
-|
 
 ---
 
